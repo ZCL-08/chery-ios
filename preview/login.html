@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chery 登录预览</title>
+<style>
+  :root{--accent:#3354f2;--ink:#101828;--muted:#7a8699;--line:rgba(16,24,40,.06)}
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:#e8ebf2;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+  .stage{display:flex;flex-direction:column;align-items:center;padding:24px 12px 40px}
+  .caption{font-size:12px;color:#8a93a5;margin-bottom:12px}
+  .phone{width:390px;min-height:844px;border-radius:34px;overflow:hidden;position:relative;
+    background:linear-gradient(180deg,#f0f2ff 0%,#f2f4fa 100%);box-shadow:0 18px 50px rgba(20,35,70,.18);padding:0 26px}
+  .status{display:flex;justify-content:space-between;align-items:center;padding:14px 0 0;font-size:13px;font-weight:600}
+  .status .right{display:flex;gap:6px;color:#3b4353}
+  .logo-wrap{display:flex;justify-content:center;margin-top:48px}
+  .logo{width:82px;height:82px;border-radius:50%;background:rgba(51,84,242,.10);display:flex;align-items:center;justify-content:center;color:var(--accent)}
+  .title{text-align:center;font-size:32px;font-weight:700;margin-top:18px}
+  .subtitle{text-align:center;font-size:14px;color:var(--muted);margin-top:6px}
+  .form{margin-top:34px;display:flex;flex-direction:column;gap:14px}
+  .field{height:54px;background:#fff;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid rgba(0,0,0,.05)}
+  .field.focus{border-color:rgba(51,84,242,.55)}
+  .field .ico{width:20px;color:#9aa3b2;display:flex;justify-content:center}
+  .field.focus .ico{color:var(--accent)}
+  .field .ph{font-size:16px;color:#b6bdc9}
+  .field .value{font-size:16px;color:var(--ink);letter-spacing:1px}
+  .field .dots{font-size:17px;letter-spacing:2px;color:var(--ink)}
+  .btn{margin-top:22px;height:52px;border-radius:16px;background:var(--accent);color:#fff;font-size:16px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(51,84,242,.25)}
+  .foot{margin-top:22px;text-align:center;font-size:11px;line-height:1.9;color:#98a1b2}
+  .home-indicator{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:99px;background:#101828}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="caption">登录页静态预览 · 不连接车辆</div>
+  <div class="phone">
+    <div class="status"><span>21:34</span><span class="right"><span>5G</span><span>62%</span></span></div>
+
+    <div class="logo-wrap">
+      <div class="logo">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.5 15.5 5 9.5A2.5 2.5 0 0 1 7.4 7.5h9.2A2.5 2.5 0 0 1 19 9.5l1.5 6"/>
+          <path d="M3 15.5h18v3.2h-2.5v-1.6h-13v1.6H3v-3.2Z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="title">Chery</div>
+    <div class="subtitle">登录你的奇瑞账号</div>
+
+    <div class="form">
+      <div class="field focus">
+        <span class="ico">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.8h2"/>
+          </svg>
+        </span>
+        <span class="value">150 0000 0000</span>
+      </div>
+      <div class="field">
+        <span class="ico">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>
+          </svg>
+        </span>
+        <span class="dots">••••••••</span>
+      </div>
+    </div>
+
+    <div class="btn">登录</div>
+
+    <div class="foot">仅用于本人拥有或已授权的账号和车辆<br>登录态只保存在本机内存中</div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+</body>
+</html>

@@ -94,13 +94,6 @@ swift test
 
 测试使用合成数据和模拟 HTTP，不需要真实账号，不执行车辆操作。CI 同样不配置车辆凭据。历史验证及本版结果见[验证记录](docs/validation.md)。
 
-## 自愿赞赏
-
-如果愿意，也可以支持后续协议适配和测试维护。赞赏完全自愿，不解锁功能，不代表购买服务或车型兼容承诺。
-
-<a href="assets/sponsor/wechat.jpg"><img src="assets/sponsor/wechat.jpg" width="230" alt="微信自愿赞赏"></a>
-<a href="assets/sponsor/alipay.jpg"><img src="assets/sponsor/alipay.jpg" width="230" alt="支付宝自愿赞赏"></a>
-
 ## License
 
 [MIT](LICENSE)。允许使用、修改、分发及商业使用，按许可证保留版权和许可声明。第三方依赖遵守各自许可证；该许可不替代服务方对接口访问和使用的授权。

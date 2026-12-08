@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chery 首页预览</title>
+<style>
+  :root{
+    --bg:#f2f4fa; --card:#fff; --ink:#101828; --muted:#7a8699;
+    --accent:#3354f2; --blue:#3d66fa; --orange:#f59a29; --line:rgba(16,24,40,.08);
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:#e8ebf2;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+  .stage{display:flex;flex-direction:column;align-items:center;padding:24px 12px 40px}
+  .caption{font-size:12px;color:#8a93a5;margin-bottom:12px}
+  .phone{width:390px;min-height:844px;background:var(--bg);border-radius:34px;overflow:hidden;box-shadow:0 18px 50px rgba(20,35,70,.18);position:relative;padding-bottom:78px}
+  .status{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 2px;font-size:13px;font-weight:600}
+  .status .right{display:flex;gap:6px;align-items:center;color:#3b4353}
+  .content{padding:6px 16px 0}
+  .header{display:flex;align-items:flex-start;justify-content:space-between;padding-top:8px}
+  .title-row{display:flex;align-items:center;gap:8px}
+  .title{font-size:28px;font-weight:700;letter-spacing:-.5px}
+  .swap{color:#8a93a5;display:flex}
+  .online{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:13px;color:var(--muted)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#22c55e}
+  .bell{width:22px;height:22px;color:#2c3240}
+  .hero{margin-top:12px;height:190px;border-radius:24px;background:#edf2fb;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .hero svg{width:88%;height:auto}
+  .update{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:12px 4px 4px}
+  .update .sep{width:1px;height:12px;background:var(--line)}
+  .update .refresh{margin-left:auto;display:flex;align-items:center;gap:4px;color:var(--muted)}
+  .card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px}
+  .range-top{display:flex;align-items:baseline;gap:10px}
+  .range-top .label{font-size:13px;color:var(--muted)}
+  .range-top .value{margin-left:auto;font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+  .unit{font-size:12px;color:var(--muted)}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .energy{display:flex;gap:14px;align-items:flex-start}
+  .energy-col{flex:1;min-width:0}
+  .energy-head{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+  .energy-head b{margin-left:auto;color:var(--ink);font-weight:500}
+  .energy-num{display:flex;align-items:baseline;gap:4px;margin-top:6px}
+  .energy-num .n{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+  .bar{height:4px;border-radius:99px;background:rgba(16,24,40,.1);margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .vsep{width:1px;height:64px;background:var(--line);flex:none}
+  .row{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+  .row .val{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums}
+  .quick{display:flex;gap:0}
+  .quick-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .icon-circle{width:48px;height:48px;border-radius:50%;background:#f2f4f8;display:flex;align-items:center;justify-content:center;color:#1f2937}
+  .quick-item .q-title{font-size:12px;color:var(--ink)}
+  .quick-item .q-sub{font-size:11px;color:var(--muted)}
+  .dots{display:flex;align-items:center;gap:5px;margin-top:14px;font-size:12px;color:var(--accent)}
+  .dots i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block}
+  .dots i.off{background:rgba(16,24,40,.18)}
+  .dots .custom{margin-left:auto;display:flex;align-items:center;gap:3px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .tile{background:var(--card);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px}
+  .tile .t-title{font-size:13px}
+  .tile .t-sub{font-size:11px;color:var(--muted);margin-top:3px}
+  .tyre-head{display:flex;align-items:center;margin-bottom:12px}
+  .tyre-head .h{font-size:15px;font-weight:600}
+  .tyre-head .s{margin-left:auto;font-size:12px;color:var(--muted)}
+  .tyres{display:flex;gap:8px}
+  .tyre{flex:1;background:#f5f7fb;border-radius:10px;padding:9px 4px;text-align:center}
+  .tyre .p{font-size:11px;color:var(--muted)}
+  .tyre .v{font-size:12px;font-variant-numeric:tabular-nums;margin-top:4px}
+  .tyre .t{font-size:11px;color:var(--muted);margin-top:2px}
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:78px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;align-items:flex-start;padding-top:10px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#98a1b2}
+  .tab.active{color:var(--accent)}
+  .home-indicator{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:99px;background:#101828}
+  svg{overflow:visible}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="caption">首页静态预览 · 假数据（用于对比布局，不连接车辆）</div>
+  <div class="phone">
+    <div class="status">
+      <span>21:34</span>
+      <span class="right"><span>5G</span><span>62%</span></span>
+    </div>
+
+    <div class="content">
+      <div class="header">
+        <div>
+          <div class="title-row">
+            <span class="title">风云A9L</span>
+            <span class="swap">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 5h9M8 2l3 3-3 3"/><path d="M14 11H5M8 8l-3 3 3 3"/>
+              </svg>
+            </span>
+          </div>
+          <div class="online"><span class="dot"></span><span>在线</span></div>
+        </div>
+        <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+        </svg>
+      </div>
+
+      <div class="hero">
+        <svg viewBox="0 0 360 130" fill="none">
+          <ellipse cx="180" cy="112" rx="132" ry="9" fill="#dfe7f5"/>
+          <path d="M48 86c-4-10-2-19 6-23l24-10c10-14 30-24 54-26l52-3c18-1 34 5 46 17l16 16 34 7c8 2 14 9 14 17v7c0 5-4 8-9 8h-18" stroke="#9d1421" stroke-width="6" stroke-linejoin="round" fill="#b71c2b"/>
+          <path d="M96 62l16-8c9-13 27-22 47-24l48-3c15-1 28 4 39 14l12 12z" fill="#6f0f18"/>
+          <path d="M116 60l12-6c8-10 23-17 40-19l34-2c11-1 21 3 30 10l10 10z" fill="#26313f" opacity=".55"/>
+          <circle cx="108" cy="96" r="18" fill="#1b2430"/><circle cx="108" cy="96" r="9" fill="#cfd7e3"/>
+          <circle cx="262" cy="96" r="18" fill="#1b2430"/><circle cx="262" cy="96" r="9" fill="#cfd7e3"/>
+          <path d="M286 78h16" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="update">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.4 1.5" stroke-linecap="round"/></svg>
+        <span>更新于 1 分钟前</span>
+        <span class="sep"></span>
+        <span class="refresh">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5V5H11"/></svg>
+          刷新
+        </span>
+      </div>
+
+      <div class="card">
+        <div class="range-top">
+          <span class="label">综合续航</span>
+          <span class="value">288</span>
+          <span class="unit">km</span>
+        </div>
+        <div class="divider"></div>
+        <div class="energy">
+          <div class="energy-col">
+            <div class="energy-head">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 12V6.5L4.5 3h6L13 6.5V12"/><path d="M2 9.5h11"/><circle cx="5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg>
+              纯电<b>36%</b>
+            </div>
+            <div class="energy-num"><span class="n">59</span><span class="unit">km</span></div>
+            <div class="bar"><i style="width:36%;background:var(--blue)"></i></div>
+          </div>
+          <div class="vsep"></div>
+          <div class="energy-col">
+            <div class="energy-head">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 1.5s4 4.2 4 7.1A4 4 0 0 1 8 12.6a4 4 0 0 1-4-4C4 5.7 8 1.5 8 1.5Z"/><path d="M6.2 9.6h3.6"/></svg>
+              燃油<b>17%</b>
+            </div>
+            <div class="energy-num"><span class="n">229</span><span class="unit">km</span></div>
+            <div class="bar"><i style="width:17%;background:var(--orange)"></i></div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 12a6 6 0 0 1 12 0"/><path d="M8 12l3-4"/></svg>
+          总里程
+          <span class="val">16,581 km</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="quick">
+          <div class="quick-item">
+            <div class="icon-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>
+            </div>
+            <div class="q-title">车锁</div><div class="q-sub">已锁车</div>
+          </div>
+          <div class="quick-item">
+            <div class="icon-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3l4 3.2V6.3L7 9.5H4Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M17.6 6.6a7.5 7.5 0 0 1 0 10.8"/></svg>
+            </div>
+            <div class="q-title">闪灯鸣笛</div><div class="q-sub">寻车</div>
+          </div>
+          <div class="quick-item">
+            <div class="icon-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 12h16"/></svg>
+            </div>
+            <div class="q-title">车窗</div><div class="q-sub">已关</div>
+          </div>
+          <div class="quick-item">
+            <div class="icon-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M8 8h8"/><path d="M5 17h14"/></svg>
+            </div>
+            <div class="q-title">尾门</div><div class="q-sub">已关</div>
+          </div>
+        </div>
+        <div class="dots">
+          <i></i><i class="off"></i>
+          <span class="custom">自定义
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="tile">
+          <div class="icon-circle" style="width:44px;height:44px">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/></svg>
+          </div>
+          <div><div class="t-title">空调</div><div class="t-sub">已关闭</div></div>
+        </div>
+        <div class="tile">
+          <div class="icon-circle" style="width:44px;height:44px">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/></svg>
+          </div>
+          <div><div class="t-title">座椅</div><div class="t-sub">加热 / 通风</div></div>
+        </div>
+        <div class="tile">
+          <div class="icon-circle" style="width:44px;height:44px">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M13 2 5 13h6l-1 9 9-12h-6l1-8Z"/></svg>
+          </div>
+          <div><div class="t-title">充电</div><div class="t-sub">未连接</div></div>
+        </div>
+        <div class="tile">
+          <div class="icon-circle" style="width:44px;height:44px;letter-spacing:1px">···</div>
+          <div><div class="t-title">更多</div><div class="t-sub">全部功能</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tyre-head"><span class="h">胎压</span><span class="s">正常</span></div>
+        <div class="tyres">
+          <div class="tyre"><div class="p">左前</div><div class="v">250 kPa</div><div class="t">32 °C</div></div>
+          <div class="tyre"><div class="p">右前</div><div class="v">248 kPa</div><div class="t">33 °C</div></div>
+          <div class="tyre"><div class="p">左后</div><div class="v">252 kPa</div><div class="t">31 °C</div></div>
+          <div class="tyre"><div class="p">右后</div><div class="v">249 kPa</div><div class="t">32 °C</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab active">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        首页
+      </div>
+      <div class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 15.5 5 9.5A2.5 2.5 0 0 1 7.4 7.5h9.2A2.5 2.5 0 0 1 19 9.5l1.5 6"/><path d="M3 15.5h18v3.2h-2.5v-1.6h-13v1.6H3v-3.2Z"/></svg>
+        车辆
+      </div>
+      <div class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3.2-6.5 7-6.5s7 2.5 7 6.5"/></svg>
+        我的
+      </div>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+</body>
+</html>
