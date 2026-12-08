@@ -1,0 +1,50 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios-app/**"
+      - ".github/workflows/ios-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: cd ios-app && xcodegen generate
+
+      - name: Build unsigned archive
+        run: |
+          xcodebuild \
+            -project ios-app/CheryCarApp.xcodeproj \
+            -scheme CheryCarApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath ios-app/build/CheryCarApp.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            archive
+
+      - name: Package IPA
+        run: |
+          mkdir -p ios-app/build/Payload
+          cp -R ios-app/build/CheryCarApp.xcarchive/Products/Applications/CheryCarApp.app ios-app/build/Payload/
+          cd ios-app/build
+          zip -qry CheryCarApp-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CheryCarApp-unsigned-ipa
+          path: ios-app/build/CheryCarApp-unsigned.ipa
+          if-no-files-found: error
