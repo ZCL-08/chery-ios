@@ -40,16 +40,39 @@ struct TyreItem: Identifiable {
   var isUnknown: Bool { status == "unknown" }
 }
 
+struct CarSnapshot {
+  var online = false
+  var totalRange = "—"
+  var batteryPercent: Double?
+  var batteryRange = "—"
+  var fuelPercent: Double?
+  var fuelRange = "—"
+  var odometer = "—"
+  var locked: Bool?
+  var windowClosed: Bool?
+  var tailgateClosed: Bool?
+  var airOn: Bool?
+  var updatedAt: Date?
+}
+
 @MainActor
 final class CarStore: ObservableObject {
   @Published var loggedIn = false
   @Published var vehicles: [VehicleItem] = []
+  @Published var selectedVehicle: VehicleItem?
   @Published var tyres: [TyreItem] = []
   @Published var tyreWarning: Bool?
+  @Published var snapshot = CarSnapshot()
   @Published var busy = false
   @Published var message = ""
 
   private var client: CheryClient?
+  private static let intFormatter: NumberFormatter = {
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .decimal
+    formatter.maximumFractionDigits = 0
+    return formatter
+  }()
 
   func login(phone: String, password: String) async {
     guard !busy else { return }
@@ -71,8 +94,10 @@ final class CarStore: ObservableObject {
     client = nil
     loggedIn = false
     vehicles = []
+    selectedVehicle = nil
     tyres = []
     tyreWarning = nil
+    snapshot = CarSnapshot()
     message = ""
   }
 
@@ -89,6 +114,9 @@ final class CarStore: ObservableObject {
         name: name.isEmpty ? "车辆 \(vin.suffix(6))" : name
       )
     }
+    if selectedVehicle == nil {
+      selectedVehicle = vehicles.first
+    }
   }
 
   func refresh(_ vehicle: VehicleItem) async {
@@ -98,6 +126,8 @@ final class CarStore: ObservableObject {
     defer { busy = false }
     do {
       let state = try await client.state(vin: vehicle.vin)
+      snapshot = makeSnapshot(from: state, platform: vehicle.protocolName)
+
       let health = try VehicleHealth.normalize(state, protocolName: vehicle.protocolName)
       tyres = (health["tyres"].array ?? []).map { tyre in
         TyreItem(
@@ -125,10 +155,89 @@ final class CarStore: ObservableObject {
     do {
       let ticket = try await client.lock(vin: vehicle.vin)
       let receipt = try await client.waitForCommand(ticket)
-      message = "锁车回执：\(receipt.status)"
+      message = "锁车：\(receipt.status)"
     } catch {
       message = describe(error)
     }
+  }
+
+  /// 闪灯鸣笛、关窗等命名控制。默认不走实验开关，失败会原样显示。
+  func runControl(_ vehicle: VehicleItem, action: String, params: [String: JSON] = [:], title: String) async {
+    guard let client, !busy else { return }
+    busy = true
+    message = ""
+    defer { busy = false }
+    do {
+      let ticket = try await client.submitUnverified(action: action, params: params, vin: vehicle.vin)
+      let receipt = try await client.waitForCommand(ticket)
+      message = "\(title)：\(receipt.status)"
+    } catch {
+      message = describe(error)
+    }
+  }
+
+  var tyreSummary: String {
+    guard let warning = tyreWarning else { return "未知" }
+    return warning ? "有告警" : "正常"
+  }
+
+  private func makeSnapshot(from state: JSON, platform: String) -> CarSnapshot {
+    var result = CarSnapshot()
+    result.online = true
+    result.updatedAt = Date()
+
+    let total = number(state["mileageSurplus"])
+    let electric = number(state["electricitymileage"])
+    let battery = number(state["electricitySurplus"])
+    let fuel = number(state["oilSurplus"])
+
+    result.totalRange = intText(total)
+    result.batteryPercent = battery
+    result.batteryRange = intText(electric)
+    result.fuelPercent = fuel
+    if let total, let electric {
+      result.fuelRange = intText(max(0, total - electric))
+    }
+
+    if let odometer = number(state["odometer"]) {
+      result.odometer = intText(odometer)
+    }
+
+    if let lock = number(state["doorLock"]) {
+      result.locked = lock == 0
+    }
+    if let trunk = number(state["trunkDoor"]) {
+      result.tailgateClosed = trunk == 0
+    }
+    if let window = number(state["windowStatus"]) {
+      result.windowClosed = window == 0
+    }
+    // 0 开 / 1 关 是奇瑞通用摘要口径，其他平台不强行解释。
+    if platform != "stsp", let air = number(state["airState"]) {
+      result.airOn = air == 0
+    }
+    return result
+  }
+
+  private func number(_ value: JSON) -> Double? {
+    let number: Double
+    switch value {
+    case .number(let value):
+      number = value
+    case .string(let text):
+      guard let parsed = Double(text.trimmingCharacters(in: .whitespacesAndNewlines)) else { return nil }
+      number = parsed
+    default:
+      return nil
+    }
+    guard number.isFinite, number >= 0 else { return nil }
+    if [65535, 4294967295, 281474976710655].contains(number) { return nil }
+    return number
+  }
+
+  private func intText(_ value: Double?) -> String {
+    guard let value else { return "—" }
+    return Self.intFormatter.string(from: NSNumber(value: value)) ?? "—"
   }
 
   private func readable(_ value: JSON, unit: String) -> String {

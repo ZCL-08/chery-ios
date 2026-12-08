@@ -9,6 +9,7 @@ struct CheryCarApp: App {
     WindowGroup {
       RootView()
         .environmentObject(store)
+        .preferredColorScheme(.light)
     }
   }
 }
@@ -18,7 +19,7 @@ struct RootView: View {
 
   var body: some View {
     if store.loggedIn {
-      VehicleListView()
+      MainTabView()
     } else {
       LoginView()
     }

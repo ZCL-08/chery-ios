@@ -6,7 +6,7 @@ struct VehicleListView: View {
   var body: some View {
     NavigationView {
       List(store.vehicles) { vehicle in
-        NavigationLink(destination: VehicleDetailView(vehicle: vehicle)) {
+        NavigationLink(destination: HomeView(vehicle: vehicle)) {
           VStack(alignment: .leading, spacing: 4) {
             Text(vehicle.name)
               .font(.headline)
@@ -15,6 +15,9 @@ struct VehicleListView: View {
               .foregroundColor(.secondary)
           }
         }
+        .simultaneousGesture(TapGesture().onEnded {
+          store.selectedVehicle = vehicle
+        })
       }
       .navigationTitle("我的车辆")
       .toolbar {
