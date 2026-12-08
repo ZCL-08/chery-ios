@@ -42,3 +42,7 @@ node_modules/
 ios-app/*.xcodeproj
 ios-app/*.xcworkspace
 ios-app/DerivedData/
+
+# Local preview artifacts
+preview/
+.trae-html-share-packages/
