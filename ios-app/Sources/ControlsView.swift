@@ -36,7 +36,8 @@ struct ControlsView: View {
         } else {
           Text("尚未选择车辆")
             .foregroundColor(Theme.secondary)
-            .frame(maxWidth: .infinity, padding: 40)
+            .frame(maxWidth: .infinity)
+            .padding(40)
         }
       }
       .padding(16)

@@ -20,14 +20,14 @@ enum Theme {
       Color(red: 0.18, green: 0.42, blue: 0.88),
       Color(red: 0.36, green: 0.62, blue: 0.96),
     ],
-    start: .topLeading,
-    end: .bottomTrailing
+    startPoint: .topLeading,
+    endPoint: .bottomTrailing
   )
 
   static let warmGradient = LinearGradient(
     colors: [Color(red: 1.0, green: 0.72, blue: 0.36), Color(red: 0.96, green: 0.45, blue: 0.28)],
-    start: .topLeading,
-    end: .bottomTrailing
+    startPoint: .topLeading,
+    endPoint: .bottomTrailing
   )
 }
 

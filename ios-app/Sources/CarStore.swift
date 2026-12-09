@@ -216,7 +216,7 @@ final class CarStore: ObservableObject {
       }
       client = restored
       loggedIn = true
-      await loadVehicles()
+      try await loadVehicles()
       await refreshSelected()
       loadCommands()
       await refreshPendingCommands()
@@ -301,7 +301,7 @@ final class CarStore: ObservableObject {
     client = instance
     try await persistSession()
     loggedIn = true
-    await loadVehicles()
+    try await loadVehicles()
     await refreshSelected()
     loadCommands()
     await refreshPendingCommands()

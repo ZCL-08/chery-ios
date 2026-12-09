@@ -160,7 +160,7 @@ struct LoginView: View {
           .font(.caption)
           .foregroundColor(Theme.secondary)
       }
-      content
+      content()
         .font(.body)
         .foregroundColor(Theme.ink)
         .textInputAutocapitalization(.never)
