@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风云A9L 远控 APP 静态预览</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#e8edf5;color:#172235;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .top{padding:18px 24px 4px}
+  .top h1{margin:0;font-size:20px;font-weight:700}
+  .top p{margin:6px 0 0;font-size:13px;color:#667085}
+  .row{display:flex;gap:18px;padding:18px 24px 40px;align-items:flex-start;flex-wrap:nowrap;transform:scale(.50);transform-origin:top left;width:200%}
+  .phone{width:300px;height:620px;background:#fff;border-radius:40px;box-shadow:0 18px 50px rgba(23,34,53,.18);overflow:hidden;position:relative;border:8px solid #fff}
+  .screen{height:100%;overflow:hidden;background:#eef1f5;position:relative}
+  .status{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;font-weight:600;color:#111}
+  .content{padding:0 14px 70px}
+  .title{font-size:26px;font-weight:800;letter-spacing:.5px;margin:8px 0 4px}
+  .sub{font-size:12px;color:#8e8e93}
+  .online{display:flex;align-items:center;gap:6px;color:#34c759;font-size:12px;margin-top:4px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#34c759;display:inline-block}
+  .bell{position:absolute;right:18px;top:42px;width:34px;height:34px;border-radius:50%;background:#f1f3f6;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .carCard{height:130px;border-radius:22px;background:#111827;display:flex;align-items:center;justify-content:center;margin-top:12px;overflow:hidden}
+  .carCard img{width:100%;height:100%;object-fit:cover;display:block}
+  .update{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#8e8e93;margin:10px 2px 10px}
+  .card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(20,40,80,.04)}
+  .rangeTop{display:flex;align-items:baseline;justify-content:space-between}
+  .rangeTop .label{font-size:13px;color:#8e8e93}
+  .rangeTop .num{font-size:28px;font-weight:800}
+  .rangeTop .unit{font-size:12px;color:#8e8e93;margin-left:3px}
+  .divider{height:1px;background:#eceef2;margin:10px 0}
+  .two{display:flex}
+  .col{flex:1}
+  .col+.col{border-left:1px solid #eceef2;padding-left:14px;margin-left:14px}
+  .cap{font-size:11px;color:#8e8e93;display:flex;align-items:center;gap:5px}
+  .cap b{color:#172235;font-weight:600}
+  .big{font-size:22px;font-weight:800;margin-top:5px}
+  .bar{height:4px;border-radius:4px;background:#e8ebf0;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:4px}
+  .mileage{display:flex;align-items:center;font-size:12px;color:#8e8e93;margin-top:11px}
+  .mileage span:last-child{margin-left:auto;color:#172235;font-weight:600}
+  .quick{display:flex;margin-top:4px}
+  .q{flex:1;text-align:center}
+  .q .circle{width:46px;height:46px;border-radius:50%;background:#f4f5f8;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .q .t{font-size:11px;font-weight:600;color:#172235}
+  .q .s{font-size:10px;color:#8e8e93;margin-top:2px}
+  .pager{display:flex;align-items:center;margin-top:12px}
+  .pager .p{width:5px;height:5px;border-radius:50%;background:#2e5bff;margin-right:5px}
+  .pager .p2{background:#ccd1d9}
+  .pager .custom{margin-left:auto;color:#2e5bff;font-size:11px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:#fff;border-radius:15px;padding:12px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(20,40,80,.04)}
+  .tile .circle{width:40px;height:40px;border-radius:50%;background:#f4f5f8;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .tile .tt{font-size:12px;font-weight:600}
+  .tile .ss{font-size:10px;color:#8e8e93;margin-top:2px}
+  .tyreTitle{display:flex;align-items:center;font-size:14px;font-weight:700}
+  .tyreTitle span{margin-left:auto;font-size:11px;color:#8e8e93;font-weight:400}
+  .tyres{display:flex;gap:6px;margin-top:10px}
+  .tyre{flex:1;background:#f5f6f9;border-radius:10px;padding:8px 3px;text-align:center}
+  .tyre .p{font-size:11px;color:#8e8e93}
+  .tyre .v{font-size:11px;font-weight:600;margin:4px 0}
+  .tyre .t2{font-size:10px;color:#8e8e93}
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:58px;background:#fff;border-top:1px solid #eceef2;display:flex;align-items:center;justify-content:space-around}
+  .tab{text-align:center;font-size:10px;color:#8e8e93}
+  .tab .ic{font-size:18px;display:block;margin-bottom:3px}
+  .tab.active{color:#2e5bff;font-weight:600}
+  .note{font-size:11px;color:#667085;background:#eef4ff;border-radius:12px;padding:10px;margin-bottom:12px}
+  .sectionTitle{font-size:13px;font-weight:700;margin:10px 0 8px}
+  .actionGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .action{background:#fff;border-radius:15px;padding:12px;box-shadow:0 4px 14px rgba(20,40,80,.04)}
+  .action .circle{width:38px;height:38px;border-radius:50%;background:#eef4ff;display:flex;align-items:center;justify-content:center;font-size:17px;color:#2e5bff}
+  .action .t{font-size:12px;font-weight:700;margin-top:8px}
+  .action .s{font-size:10px;color:#8e8e93;margin-top:3px;line-height:1.35}
+  .temp{display:flex;align-items:center;justify-content:space-between}
+  .temp b{font-size:20px;color:#ff9f0a}
+  .listRow{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(20,40,80,.04)}
+  .listRow .circle{width:40px;height:40px;border-radius:50%;background:#eef4ff;color:#2e5bff;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .listRow .t{font-size:13px;font-weight:600}
+  .listRow .s{font-size:10px;color:#8e8e93;margin-top:3px}
+  .badge{margin-left:auto;font-size:10px;color:#2e5bff;background:#eef4ff;border-radius:20px;padding:3px 7px}
+  .profileSection{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+  .profileSection .h{font-size:12px;font-weight:700;margin-bottom:8px}
+  .profileSection .row{display:flex;font-size:11px;color:#667085;padding:5px 0}
+  .profileSection .row span:last-child{margin-left:auto;color:#172235}
+  .logout{color:#e5484d;text-align:center;font-size:12px;padding:12px;background:#fff;border-radius:14px}
+  .caption{width:300px;text-align:center;font-size:12px;color:#475467;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>风云A9L 远控 APP · 静态预览</h1>
+  <p>按当前 SwiftUI 代码 1:1 还原，非真机截图。数据为演示值。</p>
+</div>
+<div class="row">
+
+  <!-- 首页 -->
+  <div>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>21:34</span><span>5G 62%</span></div>
+    <div class="content">
+      <div class="title">风云A9L</div>
+      <div class="online"><i class="dot"></i>在线</div>
+      <div class="bell">🔔</div>
+      <div class="carCard">
+        <img src="Assets.xcassets/CarHero.imageset/CarHero.png" alt="风云A9L 车模">
+      </div>
+      <div class="update"><span>🕘 更新于 1 分钟前</span><span>↻ 刷新</span></div>
+      <div class="card">
+        <div class="rangeTop"><span class="label">综合续航</span><div><span class="num">288</span><span class="unit">km</span></div></div>
+        <div class="divider"></div>
+        <div class="two">
+          <div class="col">
+            <div class="cap">⚡ 纯电 <b>36%</b></div>
+            <div class="big">59 km</div>
+            <div class="bar"><i style="width:36%;background:#2e5bff"></i></div>
+          </div>
+          <div class="col">
+            <div class="cap">🛢 燃油 <b>17%</b></div>
+            <div class="big">229 km</div>
+            <div class="bar"><i style="width:17%;background:#ff9f0a"></i></div>
+          </div>
+        </div>
+        <div class="mileage"><span>◎ 总里程</span><span>16,581 km</span></div>
+      </div>
+      <div class="card">
+        <div class="quick">
+          <div class="q"><div class="circle">🔒</div><div class="t">车锁</div><div class="s">已锁车</div></div>
+          <div class="q"><div class="circle">📢</div><div class="t">闪光鸣笛</div><div class="s">寻车</div></div>
+          <div class="q"><div class="circle">🪟</div><div class="t">车窗</div><div class="s">已关</div></div>
+          <div class="q"><div class="circle">🚪</div><div class="t">尾门</div><div class="s">已关</div></div>
+        </div>
+        <div class="pager"><i class="p"></i><i class="p p2"></i><span class="custom">自定义 ›</span></div>
+      </div>
+      <div class="grid2">
+        <div class="tile"><div class="circle">❄️</div><div><div class="tt">空调</div><div class="ss">已关闭</div></div></div>
+        <div class="tile"><div class="circle">🪑</div><div><div class="tt">座椅</div><div class="ss">加热 / 通风</div></div></div>
+        <div class="tile"><div class="circle">⚡</div><div><div class="tt">充电</div><div class="ss">未连接</div></div></div>
+        <div class="tile"><div class="circle">•••</div><div><div class="tt">更多</div><div class="ss">全部功能</div></div></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="tyreTitle">胎压 <span>正常</span></div>
+        <div class="tyres">
+          <div class="tyre"><div class="p">左前</div><div class="v">250</div><div class="t2">32°C</div></div>
+          <div class="tyre"><div class="p">右前</div><div class="v">248</div><div class="t2">33°C</div></div>
+          <div class="tyre"><div class="p">左后</div><div class="v">252</div><div class="t2">31°C</div></div>
+          <div class="tyre"><div class="p">右后</div><div class="v">249</div><div class="t2">32°C</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab active"><span class="ic">🏠</span>首页</div>
+      <div class="tab"><span class="ic">🚗</span>车辆</div>
+      <div class="tab"><span class="ic">👤</span>我的</div>
+    </div>
+  </div></div>
+  <div class="caption">首页 · 按你给的截图还原</div>
+  </div>
+
+  <!-- 控制 -->
+  <div>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>21:34</span><span>5G 62%</span></div>
+    <div class="content" style="padding-top:12px">
+      <div class="title">远控</div>
+      <div class="sub">所有操作均需二次确认，结果未知时不会自动重发。</div>
+      <div class="note">🛡 能力门禁：未列出的功能会被禁用；“待确认”表示服务端尚未给出明确清单。</div>
+      <div class="card">
+        <div class="temp"><span>🌡 空调目标温度</span><b>24℃</b></div>
+        <div class="bar" style="height:5px"><i style="width:44%;background:#ff9f0a"></i></div>
+      </div>
+      <div class="sectionTitle">常用</div>
+      <div class="actionGrid">
+        <div class="action"><div class="circle">🔒</div><div class="t">锁车</div><div class="s">功能清单已列出</div></div>
+        <div class="action"><div class="circle">🔓</div><div class="t">解锁</div><div class="s">需确认环境安全</div></div>
+        <div class="action"><div class="circle">📢</div><div class="t">寻车</div><div class="s">闪灯鸣笛</div></div>
+        <div class="action"><div class="circle">🪟</div><div class="t">关窗</div><div class="s">关闭全部车窗</div></div>
+      </div>
+      <div class="sectionTitle">舒适</div>
+      <div class="actionGrid">
+        <div class="action"><div class="circle">❄️</div><div class="t">开启空调</div><div class="s">目标 24℃，15 分钟</div></div>
+        <div class="action"><div class="circle">🌬</div><div class="t">关闭空调</div><div class="s">关闭座舱空调</div></div>
+        <div class="action"><div class="circle">🪑</div><div class="t">主驾加热</div><div class="s">2 档加热</div></div>
+        <div class="action"><div class="circle">🧍</div><div class="t">关闭加热</div><div class="s">主驾座椅 0 档</div></div>
+      </div>
+      <div class="sectionTitle">车身</div>
+      <div class="actionGrid">
+        <div class="action"><div class="circle">🚪</div><div class="t">开启尾门</div><div class="s">请先确认周围安全</div></div>
+        <div class="action"><div class="circle">🚪</div><div class="t">关闭尾门</div><div class="s">电动尾门关闭</div></div>
+        <div class="action"><div class="circle">🪟</div><div class="t">关闭天窗</div><div class="s">整窗关闭</div></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab active"><span class="ic">🏠</span>首页</div>
+      <div class="tab"><span class="ic">🚗</span>车辆</div>
+      <div class="tab"><span class="ic">👤</span>我的</div>
+    </div>
+  </div></div>
+  <div class="caption">远程控制页</div>
+  </div>
+
+  <!-- 车辆 -->
+  <div>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>21:34</span><span>5G 62%</span></div>
+    <div class="content" style="padding-top:12px">
+      <div class="title">我的车辆</div>
+      <div class="sub">账号下车辆（2）</div>
+      <div class="listRow" style="margin-top:12px"><div class="circle">🚗</div><div><div class="t">风云A9L</div><div class="s">VIN 尾号 123456</div></div><span class="badge">NTSP</span></div>
+      <div class="listRow"><div class="circle">🚙</div><div><div class="t">风云A8</div><div class="s">VIN 尾号 889900</div></div><span class="badge">DTSP</span></div>
+      <div class="card" style="margin-top:14px">
+        <div class="sectionTitle" style="margin-top:0">说明</div>
+        <div class="sub" style="line-height:1.7">多车账号请明确选择车辆。车型诊断展示的字段用于确认 A9L 的协议分流，不会下发任何控制。</div>
+      </div>
+      <div class="card">
+        <div class="sectionTitle" style="margin-top:0">车型诊断字段</div>
+        <div class="profileSection" style="box-shadow:none;background:#f7f8fa;margin-bottom:0">
+          <div class="row"><span>platform</span><span>0</span></div>
+          <div class="row"><span>vehicleTypeId</span><span>—</span></div>
+          <div class="row"><span>autMethod</span><span>—</span></div>
+          <div class="row"><span>powerType</span><span>—</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="ic">🏠</span>首页</div>
+      <div class="tab active"><span class="ic">🚗</span>车辆</div>
+      <div class="tab"><span class="ic">👤</span>我的</div>
+    </div>
+  </div></div>
+  <div class="caption">车辆列表 / 车型诊断入口</div>
+  </div>
+
+  <!-- 我的 -->
+  <div>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>21:34</span><span>5G 62%</span></div>
+    <div class="content" style="padding-top:12px">
+      <div class="title">我的</div>
+      <div class="profileSection">
+        <div class="h">当前车辆</div>
+        <div class="row"><span>风云A9L</span><span>NTSP</span></div>
+        <div class="row"><span>车型与协议诊断</span><span>›</span></div>
+        <div class="row"><span>远程控制</span><span>›</span></div>
+        <div class="row"><span>命令中心</span><span>›</span></div>
+      </div>
+      <div class="profileSection">
+        <div class="h">能力概览</div>
+        <div class="row"><span>动力类型</span><span>混动</span></div>
+        <div class="row"><span>协议</span><span>NTSP</span></div>
+        <div class="row"><span>剩余指令</span><span>0</span></div>
+      </div>
+      <div class="profileSection">
+        <div class="h">数据与安全</div>
+        <div class="sub" style="line-height:1.6">车况是带时间戳的云端快照，接口成功不代表车辆刚刚刷新。指令受理不等于执行成功，超时不会自动重发。</div>
+        <div class="row" style="margin-top:8px;color:#e5484d"><span>清空命令记录</span></div>
+      </div>
+      <div class="logout">退出登录</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><span class="ic">🏠</span>首页</div>
+      <div class="tab"><span class="ic">🚗</span>车辆</div>
+      <div class="tab active"><span class="ic">👤</span>我的</div>
+    </div>
+  </div></div>
+  <div class="caption">我的页</div>
+  </div>
+
+</div>
+</body>
+</html>

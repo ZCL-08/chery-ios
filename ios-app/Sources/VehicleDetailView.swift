@@ -73,15 +73,17 @@ struct HomeView: View {
   // MARK: 车辆图卡
 
   private var heroCard: some View {
-    ZStack {
-      RoundedRectangle(cornerRadius: 24, style: .continuous)
-        .fill(Color(red: 0.918, green: 0.941, blue: 0.965))
-      Image(systemName: "car.side.fill")
-        .font(.system(size: 108, weight: .regular))
-        .foregroundColor(Color(red: 0.55, green: 0.12, blue: 0.16))
-        .offset(x: 6, y: 4)
-    }
-    .frame(height: 150)
+    Image("CarHero")
+      .resizable()
+      .scaledToFill()
+      .frame(height: 150)
+      .clipped()
+      .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+      .overlay(
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+          .stroke(Color.white.opacity(0.12), lineWidth: 1)
+      )
+      .shadow(color: Color.black.opacity(0.12), radius: 10, x: 0, y: 5)
   }
 
   private var updateRow: some View {
