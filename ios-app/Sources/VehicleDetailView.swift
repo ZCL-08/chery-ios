@@ -1,15 +1,5 @@
 import SwiftUI
 
-enum Theme {
-  static let background = Color(red: 0.95, green: 0.96, blue: 0.98)
-  static let card = Color.white
-  static let accent = Color(red: 0.20, green: 0.33, blue: 0.95)
-  static let blue = Color(red: 0.24, green: 0.40, blue: 0.98)
-  static let orange = Color(red: 0.96, green: 0.60, blue: 0.16)
-  static let iconBackground = Color(red: 0.95, green: 0.96, blue: 0.98)
-  static let muted = Color(red: 0.96, green: 0.97, blue: 0.99)
-}
-
 @MainActor
 struct HomeView: View {
   let vehicle: VehicleItem
@@ -19,20 +9,19 @@ struct HomeView: View {
 
   var body: some View {
     ScrollView {
-      VStack(spacing: 14) {
+      VStack(spacing: 12) {
         header
-        carHero
+        heroCard
         updateRow
         rangeCard
         quickCard
-        moreCard
+        moreGrid
         tyreCard
-        if !store.message.isEmpty {
-          Text(store.message)
-            .font(.footnote)
-            .foregroundColor(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
+
+        if !store.errorMessage.isEmpty {
+          banner(store.errorMessage, color: Theme.red)
+        } else if !store.message.isEmpty {
+          banner(store.message, color: Theme.teal)
         }
       }
       .padding(.horizontal, 16)
@@ -43,10 +32,10 @@ struct HomeView: View {
     .task { await store.refresh(vehicle) }
     .refreshable { await store.refresh(vehicle) }
     .overlay {
-      if store.busy {
+      if store.refreshing {
         ProgressView()
-          .padding(20)
-          .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+          .padding(18)
+          .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
       }
     }
   }
@@ -55,17 +44,13 @@ struct HomeView: View {
 
   private var header: some View {
     HStack(alignment: .top) {
-      VStack(alignment: .leading, spacing: 7) {
-        HStack(spacing: 8) {
-          Text(vehicle.name)
-            .font(.system(size: 28, weight: .bold))
-          Image(systemName: "arrow.left.arrow.right")
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundColor(.secondary)
-        }
+      VStack(alignment: .leading, spacing: 4) {
+        Text(vehicle.name)
+          .font(.system(size: 28, weight: .bold, design: .rounded))
+          .foregroundColor(Theme.ink)
         HStack(spacing: 6) {
           Circle()
-            .fill(snapshot.online ? Color.green : Color.gray)
+            .fill(snapshot.online ? Color(red: 0.20, green: 0.78, blue: 0.36) : Color.gray)
             .frame(width: 7, height: 7)
           Text(snapshot.online ? "在线" : "离线")
             .font(.footnote)
@@ -73,27 +58,30 @@ struct HomeView: View {
         }
       }
       Spacer()
-      Button {
+      NavigationLink {
+        CommandCenterView()
       } label: {
         Image(systemName: "bell")
-          .font(.system(size: 19, weight: .medium))
-          .foregroundColor(.primary)
+          .font(.system(size: 20, weight: .medium))
+          .foregroundColor(Theme.ink)
+          .frame(width: 40, height: 40)
+          .background(Color.black.opacity(0.04), in: Circle())
       }
     }
-    .padding(.top, 6)
   }
 
-  // MARK: 车辆图（无版权图片，用占位图形）
+  // MARK: 车辆图卡
 
-  private var carHero: some View {
+  private var heroCard: some View {
     ZStack {
-      RoundedRectangle(cornerRadius: 24)
-        .fill(Color(red: 0.93, green: 0.95, blue: 0.98))
+      RoundedRectangle(cornerRadius: 24, style: .continuous)
+        .fill(Color(red: 0.918, green: 0.941, blue: 0.965))
       Image(systemName: "car.side.fill")
         .font(.system(size: 108, weight: .regular))
         .foregroundColor(Color(red: 0.55, green: 0.12, blue: 0.16))
+        .offset(x: 6, y: 4)
     }
-    .frame(height: 190)
+    .frame(height: 150)
   }
 
   private var updateRow: some View {
@@ -101,9 +89,6 @@ struct HomeView: View {
       Image(systemName: "clock")
       Text("更新于 \(updatedText)")
       Spacer()
-      Rectangle()
-        .fill(Color.secondary.opacity(0.25))
-        .frame(width: 1, height: 12)
       Button {
         Task { await store.refresh(vehicle) }
       } label: {
@@ -112,6 +97,7 @@ struct HomeView: View {
           Text("刷新")
         }
       }
+      .disabled(store.refreshing)
     }
     .font(.caption)
     .foregroundColor(.secondary)
@@ -136,7 +122,8 @@ struct HomeView: View {
           .foregroundColor(.secondary)
         Spacer()
         Text(snapshot.totalRange)
-          .font(.system(size: 26, weight: .semibold, design: .rounded))
+          .font(.system(size: 28, weight: .bold, design: .rounded))
+          .foregroundColor(Theme.ink)
         Text("km")
           .font(.caption)
           .foregroundColor(.secondary)
@@ -147,14 +134,16 @@ struct HomeView: View {
       HStack(alignment: .top, spacing: 14) {
         energyColumn(
           icon: "bolt.car.fill", title: "纯电",
-          percent: snapshot.batteryPercent, range: snapshot.batteryRange, color: Theme.blue
+          percent: snapshot.batteryPercent, range: snapshot.batteryRange,
+          color: Color(red: 0.18, green: 0.36, blue: 1.0)
         )
         Rectangle()
           .fill(Color.secondary.opacity(0.15))
-          .frame(width: 1, height: 64)
+          .frame(width: 1, height: 66)
         energyColumn(
           icon: "fuelpump.fill", title: "燃油",
-          percent: snapshot.fuelPercent, range: snapshot.fuelRange, color: Theme.orange
+          percent: snapshot.fuelPercent, range: snapshot.fuelRange,
+          color: Color(red: 0.98, green: 0.62, blue: 0.18)
         )
       }
 
@@ -170,10 +159,11 @@ struct HomeView: View {
         Spacer()
         Text("\(snapshot.odometer) km")
           .font(.subheadline.monospacedDigit())
+          .foregroundColor(Theme.ink)
       }
     }
     .padding(16)
-    .background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
+    .cardBackground()
   }
 
   private func energyColumn(icon: String, title: String, percent: Double?, range: String, color: Color) -> some View {
@@ -183,14 +173,15 @@ struct HomeView: View {
         Text(title)
         Spacer()
         Text(percentText(percent))
-          .foregroundColor(.primary)
+          .foregroundColor(Theme.ink)
       }
       .font(.caption)
       .foregroundColor(.secondary)
 
       HStack(alignment: .firstTextBaseline, spacing: 4) {
         Text(range)
-          .font(.system(size: 22, weight: .semibold, design: .rounded))
+          .font(.system(size: 22, weight: .bold, design: .rounded))
+          .foregroundColor(Theme.ink)
         Text("km")
           .font(.caption)
           .foregroundColor(.secondary)
@@ -201,58 +192,54 @@ struct HomeView: View {
     .frame(maxWidth: .infinity)
   }
 
-  // MARK: 快捷操作
+  // MARK: 快捷控制
 
   private var quickCard: some View {
     VStack(spacing: 14) {
       HStack(spacing: 0) {
-        quickAction("lock.fill", "车锁", lockText) {
-          Task { await store.lock(vehicle) }
-        }
-        quickAction("speaker.wave.2.fill", "闪灯鸣笛", "寻车") {
-          Task { await store.runControl(vehicle, action: "find_car", title: "寻车") }
-        }
-        quickAction("square.split.1x2", "车窗", windowText) {
-          Task {
-            await store.runControl(
-              vehicle, action: "window",
-              params: ["controlType": .string("0")], title: "关窗")
-          }
-        }
-        quickAction("car.rear.fill", "尾门", tailgateText) {
-        }
+        quickItem("lock.fill", "车锁", lockText, tint: Theme.accent)
+        quickItem("speaker.wave.2.fill", "闪光鸣笛", "寻车", tint: Theme.teal)
+        quickItem("square.split.1x2", "车窗", windowText, tint: Theme.accent)
+        quickItem("car.rear.fill", "尾门", tailgateText, tint: Theme.orange)
       }
 
       HStack(spacing: 6) {
         Circle().fill(Theme.accent).frame(width: 5, height: 5)
         Circle().fill(Color.secondary.opacity(0.25)).frame(width: 5, height: 5)
         Spacer()
-        Text("自定义")
-          .font(.caption)
+        NavigationLink {
+          ControlsView()
+        } label: {
+          HStack(spacing: 2) {
+            Text("自定义")
+              .font(.caption)
+            Image(systemName: "chevron.right")
+              .font(.caption2)
+          }
           .foregroundColor(Theme.accent)
-        Image(systemName: "chevron.right")
-          .font(.caption2)
-          .foregroundColor(Theme.accent)
+        }
       }
     }
     .padding(16)
-    .background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
+    .cardBackground()
   }
 
-  private func quickAction(_ icon: String, _ title: String, _ subtitle: String, action: @escaping () -> Void) -> some View {
-    Button(action: action) {
-      VStack(spacing: 7) {
+  private func quickItem(_ icon: String, _ title: String, _ subtitle: String, tint: Color) -> some View {
+    NavigationLink {
+      ControlsView()
+    } label: {
+      VStack(spacing: 8) {
         ZStack {
           Circle()
-            .fill(Theme.iconBackground)
+            .fill(Color.black.opacity(0.04))
             .frame(width: 48, height: 48)
           Image(systemName: icon)
             .font(.system(size: 19, weight: .medium))
-            .foregroundColor(.primary)
+            .foregroundColor(tint)
         }
         Text(title)
           .font(.footnote)
-          .foregroundColor(.primary)
+          .foregroundColor(Theme.ink)
         Text(subtitle)
           .font(.caption2)
           .foregroundColor(.secondary)
@@ -262,29 +249,54 @@ struct HomeView: View {
     .buttonStyle(.plain)
   }
 
-  // MARK: 更多功能
+  // MARK: 功能网格
 
-  private var moreCard: some View {
+  private var moreGrid: some View {
     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-      tile("snowflake", "空调", airText)
-      tile("person.fill", "座椅", "加热 / 通风")
-      tile("bolt.car.fill", "充电", "未连接")
-      tile("ellipsis", "更多", "全部功能")
+      NavigationLink {
+        ControlsView()
+      } label: {
+        tile("snowflake", "空调", airText, tint: Theme.teal)
+      }
+      .buttonStyle(.plain)
+
+      NavigationLink {
+        ControlsView()
+      } label: {
+        tile("person.fill", "座椅", "加热 / 通风", tint: Theme.orange)
+      }
+      .buttonStyle(.plain)
+
+      NavigationLink {
+        ControlsView()
+      } label: {
+        tile("bolt.fill", "充电", "未连接", tint: Color(red: 0.98, green: 0.69, blue: 0.21))
+      }
+      .buttonStyle(.plain)
+
+      NavigationLink {
+        ControlsView()
+      } label: {
+        tile("ellipsis", "更多", "全部功能", tint: Theme.accent)
+      }
+      .buttonStyle(.plain)
     }
   }
 
-  private func tile(_ icon: String, _ title: String, _ subtitle: String) -> some View {
+  private func tile(_ icon: String, _ title: String, _ subtitle: String, tint: Color) -> some View {
     HStack(spacing: 12) {
       ZStack {
         Circle()
-          .fill(Theme.iconBackground)
+          .fill(Color.black.opacity(0.04))
           .frame(width: 44, height: 44)
         Image(systemName: icon)
           .font(.system(size: 18, weight: .medium))
+          .foregroundColor(tint)
       }
       VStack(alignment: .leading, spacing: 3) {
         Text(title)
           .font(.subheadline)
+          .foregroundColor(Theme.ink)
         Text(subtitle)
           .font(.caption)
           .foregroundColor(.secondary)
@@ -292,7 +304,7 @@ struct HomeView: View {
       Spacer(minLength: 0)
     }
     .padding(14)
-    .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
+    .cardBackground(radius: 18)
   }
 
   // MARK: 胎压
@@ -302,8 +314,9 @@ struct HomeView: View {
       HStack {
         Text("胎压")
           .font(.headline)
+          .foregroundColor(Theme.ink)
         Spacer()
-        Text(store.tyreSummary)
+        Text(tyreSummary)
           .font(.caption)
           .foregroundColor(.secondary)
       }
@@ -321,19 +334,34 @@ struct HomeView: View {
                 .foregroundColor(.secondary)
               Text(tyre.pressure)
                 .font(.caption.monospacedDigit())
+                .foregroundColor(tyre.isWarning ? Theme.red : Theme.ink)
               Text(tyre.temperature)
                 .font(.caption2)
                 .foregroundColor(.secondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
-            .background(Theme.muted, in: RoundedRectangle(cornerRadius: 10))
+            .background(tyre.isWarning ? Theme.red.opacity(0.08) : Theme.muted,
+                        in: RoundedRectangle(cornerRadius: 10))
           }
         }
       }
     }
     .padding(16)
-    .background(Theme.card, in: RoundedRectangle(cornerRadius: 20))
+    .cardBackground()
+  }
+
+  private func banner(_ text: String, color: Color) -> some View {
+    HStack(alignment: .top, spacing: 8) {
+      Image(systemName: color == Theme.red ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+      Text(text)
+        .font(.footnote)
+        .fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 0)
+    }
+    .foregroundColor(color)
+    .padding(12)
+    .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
   }
 
   // MARK: 文案
@@ -356,6 +384,11 @@ struct HomeView: View {
   private var airText: String {
     guard let on = snapshot.airOn else { return "未知" }
     return on ? "已开启" : "已关闭"
+  }
+
+  private var tyreSummary: String {
+    guard let warning = store.tyreWarning else { return "未知" }
+    return warning ? "有告警" : "正常"
   }
 
   private func percentText(_ value: Double?) -> String {

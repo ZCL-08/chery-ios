@@ -1,156 +1,186 @@
 import SwiftUI
+import CheryVehicleSDK
 
 struct LoginView: View {
   @EnvironmentObject private var store: CarStore
+  @State private var mode = 0
   @State private var phone = ""
   @State private var password = ""
-  @FocusState private var focus: Field?
-
-  private enum Field: Hashable {
-    case phone
-    case password
-  }
+  @State private var code = ""
+  @State private var showSlider = false
+  @State private var sliderSession: SliderSession?
 
   private var canSubmit: Bool {
-    phone.count == 11 && !password.isEmpty && !store.busy
+    guard phone.count == 11 else { return false }
+    return mode == 0 ? !password.isEmpty : code.count >= 4
   }
 
   var body: some View {
     ZStack {
-      LinearGradient(
-        gradient: Gradient(colors: [Color(red: 0.94, green: 0.95, blue: 1.0), Theme.background]),
-        startPoint: .top,
-        endPoint: .bottom
-      )
-      .ignoresSafeArea()
+      Theme.heroGradient.ignoresSafeArea()
 
-      ScrollView {
-        VStack(spacing: 0) {
-          logo
-            .padding(.top, 56)
+      VStack(spacing: 0) {
+        Spacer(minLength: 24)
 
-          Text("Chery")
-            .font(.system(size: 32, weight: .bold))
-            .padding(.top, 18)
-
-          Text("登录你的奇瑞账号")
-            .font(.subheadline)
-            .foregroundColor(.secondary)
-            .padding(.top, 6)
-
-          VStack(spacing: 14) {
-            phoneField
-            passwordField
+        VStack(spacing: 12) {
+          ZStack {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+              .fill(Color.white.opacity(0.16))
+            Image(systemName: "car.side.fill")
+              .font(.system(size: 40, weight: .medium))
+              .foregroundColor(.white)
           }
-          .padding(.top, 34)
+          .frame(width: 76, height: 76)
 
-          if !store.message.isEmpty {
-            HStack(alignment: .top, spacing: 8) {
-              Image(systemName: "exclamationmark.triangle.fill")
-                .font(.caption)
-              Text(store.message)
-                .font(.footnote)
-                .fixedSize(horizontal: false, vertical: true)
-              Spacer(minLength: 0)
+          Text("风云 A9L 远控")
+            .font(.system(size: 30, weight: .bold, design: .rounded))
+            .foregroundColor(.white)
+
+          Text("安全、清晰、可控的云端车控体验")
+            .font(.subheadline)
+            .foregroundColor(.white.opacity(0.78))
+        }
+
+        Spacer(minLength: 28)
+
+        VStack(spacing: 16) {
+          Picker("登录方式", selection: $mode) {
+            Text("密码登录").tag(0)
+            Text("验证码登录").tag(1)
+          }
+          .pickerStyle(.segmented)
+
+          VStack(spacing: 12) {
+            field(icon: "iphone", title: "手机号") {
+              TextField("请输入 11 位手机号", text: $phone)
+                .keyboardType(.numberPad)
+                .textContentType(.telephoneNumber)
             }
-            .foregroundColor(Color(red: 0.72, green: 0.20, blue: 0.16))
-            .padding(12)
-            .background(Color(red: 0.98, green: 0.92, blue: 0.91), in: RoundedRectangle(cornerRadius: 12))
-            .padding(.top, 16)
+
+            if mode == 0 {
+              field(icon: "lock", title: "密码") {
+                SecureField("请输入账号密码", text: $password)
+                  .textContentType(.password)
+              }
+            } else {
+              HStack(spacing: 10) {
+                field(icon: "number", title: "验证码") {
+                  TextField("至少 4 位", text: $code)
+                    .keyboardType(.numberPad)
+                    .textContentType(.oneTimeCode)
+                }
+                Button(action: requestCode) {
+                  Text("获取验证码")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(Theme.accent)
+                    .frame(width: 92, height: 52)
+                    .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: 14))
+                }
+                .disabled(phone.count != 11 || store.authenticating)
+              }
+            }
+          }
+
+          if !store.errorMessage.isEmpty {
+            banner(text: store.errorMessage, color: Theme.red)
+          } else if !store.message.isEmpty {
+            banner(text: store.message, color: Theme.teal)
           }
 
           Button(action: submit) {
-            HStack(spacing: 8) {
-              if store.busy {
-                ProgressView().tint(.white)
+            ZStack {
+              if store.authenticating {
+                ProgressView()
+                  .tint(.white)
+              } else {
+                Text("登录")
+                  .font(.headline)
               }
-              Text(store.busy ? "登录中…" : "登录")
-                .font(.headline)
             }
             .foregroundColor(.white)
-            .frame(maxWidth: .infinity)
-            .frame(height: 52)
-            .background(
-              canSubmit ? Theme.accent : Theme.accent.opacity(0.35),
-              in: RoundedRectangle(cornerRadius: 16)
-            )
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(canSubmit ? Theme.accent : Theme.accent.opacity(0.45),
+                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
           }
-          .disabled(!canSubmit)
-          .padding(.top, 22)
+          .disabled(!canSubmit || store.authenticating)
 
-          Text("仅用于本人拥有或已授权的账号和车辆\n登录态只保存在本机内存中")
+          Text("仅用于本人拥有或已合法授权的账号和车辆。\n登录态加密保存在本机 Keychain，不会上传或写入日志。")
             .font(.caption2)
-            .foregroundColor(.secondary)
+            .foregroundColor(Theme.secondary)
             .multilineTextAlignment(.center)
-            .lineSpacing(3)
-            .padding(.top, 22)
+            .lineSpacing(4)
         }
-        .padding(.horizontal, 26)
-        .padding(.bottom, 40)
+        .padding(22)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .shadow(color: Color.black.opacity(0.12), radius: 24, x: 0, y: 12)
+        .padding(.horizontal, 20)
+
+        Spacer(minLength: 24)
       }
     }
-    .tint(Theme.accent)
-  }
-
-  private var logo: some View {
-    ZStack {
-      Circle()
-        .fill(Theme.accent.opacity(0.10))
-        .frame(width: 82, height: 82)
-      Image(systemName: "car.fill")
-        .font(.system(size: 34, weight: .medium))
-        .foregroundColor(Theme.accent)
-    }
-  }
-
-  private var phoneField: some View {
-    fieldRow(icon: "iphone", focused: focus == .phone) {
-      TextField("手机号", text: $phone)
-        .keyboardType(.numberPad)
-        .textContentType(.telephoneNumber)
-        .focused($focus, equals: .phone)
-        .submitLabel(.next)
-        .onSubmit { focus = .password }
-    }
-  }
-
-  private var passwordField: some View {
-    fieldRow(icon: "lock", focused: focus == .password) {
-      SecureField("密码", text: $password)
-        .textContentType(.password)
-        .focused($focus, equals: .password)
-        .submitLabel(.go)
-        .onSubmit(submit)
-    }
-  }
-
-  private func fieldRow<Content: View>(
-    icon: String, focused: Bool, @ViewBuilder content: () -> Content
-  ) -> some View {
-    HStack(spacing: 12) {
-      Image(systemName: icon)
-        .font(.system(size: 16, weight: .medium))
-        .foregroundColor(focused ? Theme.accent : Color.secondary)
-        .frame(width: 20)
-      content()
-        .textInputAutocapitalization(.never)
-        .disableAutocorrection(true)
-    }
-    .padding(.horizontal, 16)
-    .frame(height: 54)
-    .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
-    .overlay {
-      RoundedRectangle(cornerRadius: 14)
-        .stroke(
-          focused ? Theme.accent.opacity(0.55) : Color.black.opacity(0.05),
-          lineWidth: 1
-        )
+    .sheet(isPresented: $showSlider) {
+      if let session = sliderSession {
+        SliderCaptchaView(session: session) { result in
+          showSlider = false
+          Task { await store.completeSlider(phone: phone, result: result) }
+        }
+      }
     }
   }
 
   private func submit() {
     guard canSubmit else { return }
-    focus = nil
-    Task { await store.login(phone: phone, password: password) }
+    if mode == 0 {
+      Task { await store.loginPassword(phone: phone, password: password) }
+    } else {
+      Task { await store.loginSMS(phone: phone, code: code) }
+    }
+  }
+
+  private func requestCode() {
+    guard phone.count == 11 else {
+      store.errorMessage = "请先输入 11 位手机号"
+      return
+    }
+    do {
+      sliderSession = try SliderSession(phone: phone)
+      showSlider = true
+    } catch {
+      store.errorMessage = "手机号格式不正确"
+    }
+  }
+
+  private func field<Content: View>(icon: String, title: String, @ViewBuilder content: () -> Content) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) {
+        Image(systemName: icon)
+          .font(.system(size: 14, weight: .semibold))
+          .foregroundColor(Theme.accent)
+        Text(title)
+          .font(.caption)
+          .foregroundColor(Theme.secondary)
+      }
+      content
+        .font(.body)
+        .foregroundColor(Theme.ink)
+        .textInputAutocapitalization(.never)
+        .disableAutocorrection(true)
+    }
+    .padding(.horizontal, 14)
+    .padding(.vertical, 10)
+    .background(Theme.muted, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+  }
+
+  private func banner(text: String, color: Color) -> some View {
+    HStack(alignment: .top, spacing: 8) {
+      Image(systemName: color == Theme.red ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+      Text(text)
+        .font(.footnote)
+        .fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 0)
+    }
+    .foregroundColor(color)
+    .padding(10)
+    .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
   }
 }
