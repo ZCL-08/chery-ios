@@ -56,7 +56,7 @@ patterns={
  'local_home_path':r'/' + r'Users/[^/\s]+/',
 }
 forbidden_ext={'.apk','.ipa','.dex','.aar','.jar','.class','.a','.o','.p12','.p8','.mobileprovision','.keychain-db','.bin','.session','.pyc','.so','.dylib','.zip'}
-reviewed_images={'assets/sponsor/wechat.jpg': '7eb05bd42ccfb2fc6c24b496e72fa3ba0b1254241d5da8083a810509d7a19380', 'assets/sponsor/alipay.jpg': 'ded6b7b62606b05ed6652ec594378d827310c9c639b0c40f353a3245cc94b371', 'ios-app/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png': '188d8dc0b830d6f1097d70eaf5cf32b449f4de564f879a5055353808039bedda', 'ios-app/Assets.xcassets/CarHero.imageset/CarHero.png': 'a8f9a117375fa3fcba36ec69fefd4f718e2511ee0b74c2c44a953d3a4bdee54b'}
+reviewed_images={'assets/sponsor/wechat.jpg': '7eb05bd42ccfb2fc6c24b496e72fa3ba0b1254241d5da8083a810509d7a19380', 'assets/sponsor/alipay.jpg': 'ded6b7b62606b05ed6652ec594378d827310c9c639b0c40f353a3245cc94b371', 'ios-app/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png': '188d8dc0b830d6f1097d70eaf5cf32b449f4de564f879a5055353808039bedda', 'ios-app/Assets.xcassets/CarHero.imageset/CarHero.png': '2aa724424e237539ed607b18ae52f2c957960d64756416b5e1e99f8a1241cdb5'}
 hits=[]
 for name in paths:
  p=ROOT/name

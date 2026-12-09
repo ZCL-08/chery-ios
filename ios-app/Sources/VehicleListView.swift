@@ -82,7 +82,7 @@ private struct VehicleRow: View {
       .frame(width: 44, height: 44)
 
       VStack(alignment: .leading, spacing: 4) {
-        Text(vehicle.name)
+        Text(vehicle.displayName)
           .font(.subheadline.weight(.semibold))
           .foregroundColor(Theme.ink)
         Text("VIN 尾号 \(vehicle.vinSuffix)")

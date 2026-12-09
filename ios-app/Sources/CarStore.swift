@@ -11,6 +11,7 @@ struct VehicleItem: Identifiable, Equatable {
 
   var id: String { vin }
   var vinSuffix: String { String(vin.suffix(6)) }
+  var displayName: String { "风云A9L" }
 
   /// platform 0/1/2 对应 ntsp/dtsp/stsp，必须与车辆一致。
   var protocolName: String {

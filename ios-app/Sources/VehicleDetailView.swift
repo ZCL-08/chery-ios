@@ -45,7 +45,7 @@ struct HomeView: View {
   private var header: some View {
     HStack(alignment: .top) {
       VStack(alignment: .leading, spacing: 4) {
-        Text(vehicle.name)
+        Text(vehicle.displayName)
           .font(.system(size: 28, weight: .bold, design: .rounded))
           .foregroundColor(Theme.ink)
         HStack(spacing: 6) {

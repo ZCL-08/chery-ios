@@ -54,7 +54,7 @@ struct ProfileView: View {
       Section(header: Text("当前车辆")) {
         if let vehicle = store.selectedVehicle {
           VStack(alignment: .leading, spacing: 5) {
-            Text(vehicle.name)
+            Text(vehicle.displayName)
               .font(.headline)
             Text("VIN 尾号 \(vehicle.vinSuffix) · \(vehicle.protocolLabel)")
               .font(.caption)
